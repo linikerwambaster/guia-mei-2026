@@ -126,6 +126,7 @@
     .campo { margin-bottom: 12px; }
     .campo label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; }
     .campo input { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; color: #111827; background: #fff; }
+    .campo small { display: block; font-size: 12px; color: #4b5563; margin-top: 4px; }
     .campo input:focus { outline: none; border-color: #1351B4; box-shadow: 0 0 0 3px rgba(19,81,180,.15); }
     .erro { display: none; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; color: #991b1b; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
   </style>
@@ -155,6 +156,8 @@
       <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" type="text" autocomplete="name" maxlength="100"></div>
       <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" inputmode="email" maxlength="120"></div>
       <div class="campo"><label for="c-cnpj">CNPJ do MEI</label><input id="c-cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></div>
+      <div class="campo"><label for="c-cpf">CPF de quem vai pagar</label><input id="c-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small>Usado só para gerar o Pix.</small></div>
+      <div class="campo"><label for="c-cel">Celular com DDD</label><input id="c-cel" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="16" placeholder="(00) 00000-0000"></div>
       <div class="metodo">
         <div class="metodo-radio"></div>
         <div class="metodo-info"><h4>PIX</h4><p>Aprovação instantânea</p></div>
@@ -208,7 +211,7 @@
 </div>
 <div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong> da Empresarial Digital, CNPJ 65.243.789/0001-97. Sem vínculo com a Receita Federal, o Sebrae ou órgãos públicos.</div>
 <script>
-// O Pix é criado no servidor da empresa, que guarda a chave da Glade Pay. Nenhuma chave fica nesta página.
+// O Pix é criado no servidor da empresa, que guarda a chave do gateway de pagamento. Nenhuma chave fica nesta página.
 var API = 'https://mail.noticiasdobrazil.com/pix-ccmei';
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API = 'http://127.0.0.1:8095/pix-ccmei';
 var poll = null, timInt = null;
@@ -217,11 +220,28 @@ function fmtCnpj(r){
   var d = (r||'').replace(/\D/g,'').slice(0,14);
   return d.length !== 14 ? d : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 }
+function fmtCpf(r){
+  var d = (r||'').replace(/\D/g,'').slice(0,11);
+  return d.length !== 11 ? d : d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+}
+function soCel(r){ // só números, sem o 55 do Brasil
+  var d = (r||'').replace(/\D/g,'');
+  return d.length > 11 && d.slice(0,2) === '55' ? d.slice(2) : d;
+}
+function fmtCel(r){ var d = soCel(r); return /^\d{10,11}$/.test(d) ? '(' + d.slice(0,2) + ') ' + d.slice(2,-4) + '-' + d.slice(-4) : d; }
+function cpfOk(c){
+  if (!/^\d{11}$/.test(c) || /^(\d)\1+$/.test(c)) return false;
+  for (var n = 9; n < 11; n++) { for (var t = 0, k = 0; k < n; k++) t += +c[k] * (n + 1 - k); if (t * 10 % 11 % 10 !== +c[n]) return false; }
+  return true;
+}
 (function(){
   var p = new URLSearchParams(location.search);
   el('c-nome').value = (p.get('nome') || '').slice(0,100);
   el('c-email').value = (p.get('email') || '').slice(0,120);
   el('c-cnpj').value = fmtCnpj(p.get('cnpj'));
+  el('c-cel').value = fmtCel(p.get('celular'));
+  el('c-cpf').addEventListener('blur', function(){ this.value = fmtCpf(this.value); });
+  el('c-cel').addEventListener('blur', function(){ this.value = fmtCel(this.value); });
   el('c-cnpj').addEventListener('blur', function(){ this.value = fmtCnpj(this.value); });
 })();
 function erro(t){ var e = el('erro'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; }
@@ -235,15 +255,17 @@ function nomeRecebedor(code){ // campo 59 do Pix copia e cola = nome que aparece
   return '';
 }
 async function gerarPix(){
-  var nome = el('c-nome').value.trim(), email = el('c-email').value.trim(), cnpj = el('c-cnpj').value.replace(/\D/g,'');
+  var nome = el('c-nome').value.trim(), email = el('c-email').value.trim(), cnpj = el('c-cnpj').value.replace(/\D/g,''), cpf = el('c-cpf').value.replace(/\D/g,''), cel = soCel(el('c-cel').value);
   if (nome.length < 2) { erro('Preencha o seu nome.'); el('c-nome').focus(); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erro('Confira o e-mail: é por ele que a nossa equipe vai falar com você.'); el('c-email').focus(); return; }
   if (cnpj.length !== 14) { erro('Confira o CNPJ do seu MEI: ele tem 14 números.'); el('c-cnpj').focus(); return; }
+  if (!cpfOk(cpf)) { erro('Confira o CPF de quem vai pagar.'); el('c-cpf').focus(); return; }
+  if (!/^[1-9]\d{9,10}$/.test(cel)) { erro('Confira o celular com DDD.'); el('c-cel').focus(); return; }
   erro('');
   var btn = el('btn-gerar'), form = document.querySelector('.form-area');
   btn.disabled = true; form.style.display = 'none'; el('parabens').style.display = 'block';
   try {
-    var r = await fetch(API + '/criar', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ nome: nome, email: email, cnpj: cnpj }) });
+    var r = await fetch(API + '/criar', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ nome: nome, email: email, cnpj: cnpj, cpf: cpf, celular: cel }) });
     var d = await r.json().catch(function(){ return {}; });
     if (!r.ok || !d.codigo) throw new Error(d.erro || 'Não foi possível gerar o Pix agora. Tente de novo em instantes.');
     el('pix-code').textContent = d.codigo;
