@@ -119,9 +119,19 @@
     body.pix-mode .checkout-card { width: 100%; max-width: 420px; box-shadow: none; }
     body.pix-mode .pix-area { padding: 8px 4px 16px; }
     body.pix-mode .qr-box img { margin: 0 auto; }
+    .faixa-privada { background: #071D41; color: #fff; text-align: center; padding: 9px 14px; font-size: 13px; line-height: 1.5; }
+    .faixa-privada a, .faixa-privada a:visited { color: #fff; text-decoration: underline; font-weight: 700; }
+    .aviso-gratis { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 11px 13px; margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: #713f12; text-align: left; }
+    .aviso-gratis a { text-decoration: underline; font-weight: 700; }
+    .campo { margin-bottom: 12px; }
+    .campo label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; }
+    .campo input { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; color: #111827; background: #fff; }
+    .campo input:focus { outline: none; border-color: #1351B4; box-shadow: 0 0 0 3px rgba(19,81,180,.15); }
+    .erro { display: none; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; color: #991b1b; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
   </style>
 </head>
 <body>
+<div class="faixa-privada">Empresa privada, sem vínculo com o governo. O CCMEI é gratuito no <a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/servicos-para-mei/emissao-de-comprovante-ccmei" target="_blank" rel="noopener">gov.br</a>.</div>
 <div class="topo-header">
   <div class="topo-logo"><strong style="font-size:17px;color:#005aa9;">Parceiro do Microempreendedor</strong></div>
   <div class="topo-header-right">
@@ -140,8 +150,11 @@
 <div class="checkout-wrap">
   <div class="checkout-card">
     <div class="form-area">
-      <div class="f-title">Dados da empresa (MEI)</div>
-      <div class="f-sub">Confirme antes de fazer o pagamento</div>
+      <div class="f-title">Confira seus dados</div>
+      <div class="f-sub">É por este e-mail que a nossa equipe vai falar com você</div>
+      <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" type="text" autocomplete="name" maxlength="100"></div>
+      <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" inputmode="email" maxlength="120"></div>
+      <div class="campo"><label for="c-cnpj">CNPJ do MEI</label><input id="c-cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></div>
       <div class="metodo">
         <div class="metodo-radio"></div>
         <div class="metodo-info"><h4>PIX</h4><p>Aprovação instantânea</p></div>
@@ -149,18 +162,12 @@
       </div>
       <div class="dados-pedido">
         <div class="dados-row"><span class="dados-label">Produto</span><span class="dados-valor">Serviço privado de emissão do CCMEI + 30 dias de suporte + 2 bônus</span></div>
-        <div class="dados-row"><span class="dados-label">Nome</span><span class="dados-valor" id="dp-nome">—</span></div>
-        <div class="dados-row"><span class="dados-label">CNPJ</span><span class="dados-valor" id="dp-cnpj">—</span></div>
-        <div class="dados-row"><span class="dados-label">Situação</span><span class="dados-valor" style="color:#15803d;">ATIVA</span></div>
-        <div class="dados-row"><span class="dados-label">E-mail</span><span class="dados-valor" id="dp-email">—</span></div>
         <div class="dados-row"><span class="dados-label">Valor do serviço</span><span class="dados-valor">R$ 97,00</span></div>
         <div class="dados-row"><span class="dados-label">Total</span><span class="dados-valor big">R$ 97,00</span></div>
-        <div class="dados-row" style="border-bottom:none;">
-          <span class="dados-label">Recebedor</span>
-          <span class="dados-valor" style="font-size:12px;color:#64748b;"><span id="rec-nome1">Nome do gateway de pagamento</span></span>
-        </div>
       </div>
-      <button class="btn-next" id="btn-gerar" onclick="alert('Prévia: o pagamento está desligado.')">Gerar meu PIX agora</button>
+      <p class="aviso-gratis"><strong>O CCMEI é gratuito</strong> no <a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/servicos-para-mei/emissao-de-comprovante-ccmei" target="_blank" rel="noopener">site oficial do gov.br</a>. Você está pagando a nossa ajuda para emitir e os 30 dias de suporte.</p>
+      <div class="erro" id="erro" role="alert"></div>
+      <button type="button" class="btn-next" id="btn-gerar" onclick="gerarPix()">Gerar meu PIX agora</button>
     </div>
     <div class="parabens" id="parabens">
       <h3>Gerando seu PIX...</h3>
@@ -175,7 +182,7 @@
       </div>
       <div class="aviso-pix">
         <span style="font-weight:700;flex-shrink:0;">i</span>
-        <span>É normal aparecer <strong id="rec-nome2">o nome da empresa</strong> no seu banco.</span>
+        <span>É normal aparecer <strong id="rec-nome2">o nome do gateway de pagamento</strong> no seu banco.</span>
       </div>
       <div class="code-label-row">
         <span>PIX Copia e Cola</span>
@@ -196,30 +203,89 @@
 <div class="support-section">
   <div class="support-card">
     <p>Dúvidas ou precisa de ajuda? Entre em contato:</p>
-    <a href="mailto:contato@suporteccmei.com.br">contato@suporteccmei.com.br</a>
+    <a href="mailto:contato.empresarialdigtal@gmail.com">contato.empresarialdigtal@gmail.com</a>
   </div>
 </div>
-<div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong> de Empresarial Individual, CNPJ [CNPJ da empresa]. Sem vínculo com a Receita Federal ou órgãos públicos.</div>
+<div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong> da Empresarial Digital, CNPJ 65.243.789/0001-97. Sem vínculo com a Receita Federal, o Sebrae ou órgãos públicos.</div>
 <script>
+// O Pix é criado no servidor da empresa, que guarda a chave da Glade Pay. Nenhuma chave fica nesta página.
+var API = 'https://mail.noticiasdobrazil.com/pix-ccmei';
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) API = 'http://127.0.0.1:8095/pix-ccmei';
+var poll = null, timInt = null;
+function el(id){ return document.getElementById(id); }
+function fmtCnpj(r){
+  var d = (r||'').replace(/\D/g,'').slice(0,14);
+  return d.length !== 14 ? d : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+}
 (function(){
-  var p = new URLSearchParams(window.location.search);
-  var nome = p.get('nome') || '';
-  var cnpj = p.get('cnpj') || '';
-  var email = p.get('email') || '';
-  function fmtCnpj(r){
-    var d = (r||'').replace(/\D/g,'');
-    return d.length !== 14 ? (r||'') : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
-  }
-  if(nome) {
-    document.getElementById('dp-nome').textContent = nome.toUpperCase();
-  }
-  if(cnpj) {
-    document.getElementById('dp-cnpj').textContent = fmtCnpj(cnpj);
-  }
-  if(email) {
-    document.getElementById('dp-email').textContent = email;
-  }
+  var p = new URLSearchParams(location.search);
+  el('c-nome').value = (p.get('nome') || '').slice(0,100);
+  el('c-email').value = (p.get('email') || '').slice(0,120);
+  el('c-cnpj').value = fmtCnpj(p.get('cnpj'));
+  el('c-cnpj').addEventListener('blur', function(){ this.value = fmtCnpj(this.value); });
 })();
+function erro(t){ var e = el('erro'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; }
+function nomeRecebedor(code){ // campo 59 do Pix copia e cola = nome que aparece no banco
+  var pos = 0;
+  while (pos < code.length - 4) {
+    var n = parseInt(code.substr(pos+2, 2), 10); if (isNaN(n)) return '';
+    if (code.substr(pos, 2) === '59') return code.substr(pos+4, n).replace(/_/g,' ').trim();
+    pos += 4 + n;
+  }
+  return '';
+}
+async function gerarPix(){
+  var nome = el('c-nome').value.trim(), email = el('c-email').value.trim(), cnpj = el('c-cnpj').value.replace(/\D/g,'');
+  if (nome.length < 2) { erro('Preencha o seu nome.'); el('c-nome').focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erro('Confira o e-mail: é por ele que a nossa equipe vai falar com você.'); el('c-email').focus(); return; }
+  if (cnpj.length !== 14) { erro('Confira o CNPJ do seu MEI: ele tem 14 números.'); el('c-cnpj').focus(); return; }
+  erro('');
+  var btn = el('btn-gerar'), form = document.querySelector('.form-area');
+  btn.disabled = true; form.style.display = 'none'; el('parabens').style.display = 'block';
+  try {
+    var r = await fetch(API + '/criar', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ nome: nome, email: email, cnpj: cnpj }) });
+    var d = await r.json().catch(function(){ return {}; });
+    if (!r.ok || !d.codigo) throw new Error(d.erro || 'Não foi possível gerar o Pix agora. Tente de novo em instantes.');
+    el('pix-code').textContent = d.codigo;
+    if (d.qr) el('qr-img').src = 'data:image/png;base64,' + d.qr; else document.querySelector('.qr-box').style.display = 'none';
+    var rec = nomeRecebedor(d.codigo); if (rec) el('rec-nome2').textContent = rec;
+    el('parabens').style.display = 'none'; el('pix-area').style.display = 'block';
+    document.body.classList.add('pix-mode'); window.scrollTo(0,0);
+    iniciarTimer(d.segundos || 3600);
+    poll = setInterval(function(){ consultar(d.id); }, 5000);
+  } catch (e) {
+    el('parabens').style.display = 'none'; form.style.display = 'block';
+    erro(e instanceof TypeError ? 'Sem conexão com o pagamento. Confira sua internet e tente de novo.' : e.message);
+  } finally { btn.disabled = false; }
+}
+async function consultar(id){
+  try {
+    var r = await fetch(API + '/status/' + encodeURIComponent(id), { cache: 'no-store' });
+    var d = await r.json();
+    if (d.status === 'PAGO') {
+      clearInterval(poll); clearInterval(timInt);
+      el('pix-area').style.display = 'none'; el('pago').style.display = 'block';
+    } else if (d.status === 'EXPIRADO') {
+      clearInterval(poll); clearInterval(timInt); el('timer').textContent = 'Expirado';
+      document.querySelector('.aguardando').textContent = 'Este Pix expirou. Atualize a página para gerar outro.';
+    }
+  } catch (e) {}
+}
+function iniciarTimer(s){
+  var fim = Date.now() + s * 1000;
+  function tick(){
+    var r = Math.max(0, Math.round((fim - Date.now()) / 1000));
+    el('timer').textContent = ('0' + Math.floor(r/60)).slice(-2) + ':' + ('0' + r%60).slice(-2);
+    if (!r) clearInterval(timInt);
+  }
+  clearInterval(timInt); tick(); timInt = setInterval(tick, 1000);
+}
+function copiar(){
+  var code = el('pix-code').textContent, btn = el('btn-copy'), inl = el('btn-inline');
+  function ok(){ btn.classList.add('ok'); btn.textContent = 'Copiado!'; inl.textContent = 'Copiado'; setTimeout(function(){ btn.classList.remove('ok'); btn.textContent = 'Copiar código PIX'; inl.textContent = 'Copiar'; }, 3000); }
+  function antigo(){ var t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); if (document.execCommand('copy')) ok(); t.remove(); }
+  if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, antigo); else antigo();
+}
 </script>
 
 </body>

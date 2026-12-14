@@ -67,9 +67,14 @@
       .btn-blue { font-size: 16px; }
       .topo-header, .menu-bar, .breadcrumb { padding-left: 24px; padding-right: 24px; }
     }
+    .faixa-privada { background: #071D41; color: #fff; text-align: center; padding: 9px 14px; font-size: 13px; line-height: 1.5; }
+    .faixa-privada a, .faixa-privada a:visited { color: #fff; text-decoration: underline; font-weight: 700; }
+    .aviso-gratis { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; padding: 11px 13px; margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: #713f12; text-align: left; }
+    .aviso-gratis a { text-decoration: underline; font-weight: 700; }
   </style>
 </head>
 <body>
+<div class="faixa-privada">Empresa privada, sem vínculo com o governo. O CCMEI é gratuito no <a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/servicos-para-mei/emissao-de-comprovante-ccmei" target="_blank" rel="noopener">gov.br</a>.</div>
 <div class="topo-header">
   <div class="topo-logo"><strong style="font-size:17px;color:#005aa9;">Parceiro do Microempreendedor</strong></div>
   <div class="topo-header-right">
@@ -99,15 +104,11 @@
         <div class="carousel-slide"><img src="imagens/celular.webp" alt=""></div>
         <div class="carousel-slide"><img src="imagens/mesa.webp" alt=""></div>
         <div class="carousel-slide"><img src="imagens/solucoes-empresas.webp" alt="Soluções para Empresas"></div>
-        <div class="carousel-slide"><img src="imagens/semana-do-mei.webp" alt="Semana do MEI"></div>
         <div class="carousel-slide"><img src="imagens/formulario-empresarial.webp" alt="Formulário Empresarial"></div>
         <div class="carousel-slide"><img src="imagens/portal-servicos.webp" alt="Portal de Serviços Empresariais"></div>
-        <div class="carousel-slide"><img src="imagens/atencao-mei-golpe.webp" alt="Atenção MEI - Golpe"></div>
       </div>
       <div class="carousel-indicators">
         <span class="carousel-dot active"></span>
-        <span class="carousel-dot"></span>
-        <span class="carousel-dot"></span>
         <span class="carousel-dot"></span>
         <span class="carousel-dot"></span>
         <span class="carousel-dot"></span>
@@ -129,7 +130,6 @@
           <div class="field-row"><div class="field-label">Titular</div><div class="field-value" data-nome>EMPREENDEDOR</div></div>
           <div class="field-row"><div class="field-label">E-mail</div><div class="field-value" data-email>email@exemplo.com</div></div>
           <div class="field-row"><div class="field-label">Data de abertura</div><div class="field-value" data-abertura>__/__/____</div></div>
-          <div class="field-row"><div class="field-label">Situação cadastral</div><div class="field-value">Ativa</div></div>
           <div class="field-row"><div class="field-label">Tipo</div><div class="field-value">Microempreendedor Individual</div></div>
         </div>
       </div>
@@ -140,6 +140,7 @@
   <div class="cta-card">
     <div class="cta-title">Emissão do CCMEI + 30 dias de suporte</div>
     <p class="cta-sub">Nossa equipe emite o seu <strong>Certificado de Condição de Microempreendedor Individual (CCMEI)</strong> e tira suas dúvidas por e-mail durante <strong>30 dias</strong>: nota fiscal, DAS e limite do MEI. + 2 bônus: <strong>Calendário do MEI</strong> e <strong>Planilha de Controle</strong>.</p>
+    <p class="aviso-gratis"><strong>O CCMEI é gratuito.</strong> Você mesmo pode emitir no <a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/servicos-para-mei/emissao-de-comprovante-ccmei" target="_blank" rel="noopener">site oficial do gov.br</a>. O valor de R$ 97,00 paga a nossa ajuda para emitir e os 30 dias de suporte.</p>
     <button type="button" class="btn-blue" onclick="irCheckout()">
       <span>Emitir meu CCMEI</span> <span>&#8594;</span>
     </button>
@@ -149,18 +150,15 @@
 <div class="support-section">
   <div class="support-card">
     <p>Dúvidas ou precisa de ajuda? Entre em contato:</p>
-    <a href="mailto:contato@suporteccmei.com.br">contato@suporteccmei.com.br</a>
+    <a href="mailto:contato.empresarialdigtal@gmail.com">contato.empresarialdigtal@gmail.com</a>
   </div>
 </div>
-<div class="logo-final">
-  <img src="imagens/rodape-programas-mei.webp" alt="Programas para MEI">
-</div>
-<div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong> de Empresarial Individual, CNPJ [CNPJ da empresa]. Sem vínculo com a Receita Federal ou órgãos públicos.</div>
+<div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong> da Empresarial Digital, CNPJ 65.243.789/0001-97. Sem vínculo com a Receita Federal, o Sebrae ou órgãos públicos.</div>
 <script>
 (function(){
   var wrapper = document.querySelector('.carousel-wrapper');
   var dots = document.querySelectorAll('.carousel-dot');
-  var total = 8; var atual = 0; var timer;
+  var total = 6; var atual = 0; var timer;
   function ir(n){ atual = (n + total) % total; wrapper.style.transform = 'translateX(-' + (atual * 100) + '%)'; dots.forEach(function(d, i){ d.classList.toggle('active', i === atual); }); }
   dots.forEach(function(d, i){ d.addEventListener('click', function(){ ir(i); clearInterval(timer); timer = setInterval(function(){ ir(atual + 1); }, 4000); }); });
   timer = setInterval(function(){ ir(atual + 1); }, 4000);
