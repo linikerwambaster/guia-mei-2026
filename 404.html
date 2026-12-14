@@ -8,13 +8,21 @@
 <title>Abrindo a página</title>
 <style>body{margin:0;background:#0B2A4A;color:#fff;font-family:"Segoe UI",Arial,sans-serif;display:grid;place-items:center;min-height:100vh}a{color:#fff}</style>
 <script>
-// Links do e-mail no formato /l/{cnpj}?nome=...: abre a página principal levando os dados no "#",
-// que não vai para servidor nenhum. O CNPJ do caminho é descartado.
+// Links do e-mail no formato /l/{cnpj}?nome=...: abre a LP do certificado levando os dados no "#",
+// que não vai para servidor nenhum.
 (function(){
   var base = location.pathname.indexOf("/guia-mei-2026/") === 0 ? "/guia-mei-2026/" : "/";
   var dados = location.search.slice(1) || location.hash.slice(1);
-  // Link da LP do certificado traz "cnpj=" nos dados; o link antigo, do e-book, não traz e segue para a página inicial.
-  if (/\/l\//.test(location.pathname) && new URLSearchParams(dados).get("cnpj")) base += "certificado/";
+  var link = location.pathname.match(/\/l(?:\/(.*))?$/);
+  if (link) {
+    var q = new URLSearchParams(dados);
+    // Só o link antigo, do e-book (tem nome e não tem cnpj), segue para a página inicial.
+    if (q.get("cnpj") || !q.get("nome")) {
+      base += "certificado/";
+      var cnpj = (link[1] || "").replace(/\D/g, ""); // link cortado: aproveita o CNPJ do endereço
+      if (!q.get("cnpj") && cnpj.length === 14) dados += (dados ? "&" : "") + "cnpj=" + cnpj;
+    }
+  }
   location.replace(base + (dados ? "#" + dados : ""));
 })();
 </script>
