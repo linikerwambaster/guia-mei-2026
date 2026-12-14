@@ -13,6 +13,8 @@
 (function(){
   var base = location.pathname.indexOf("/guia-mei-2026/") === 0 ? "/guia-mei-2026/" : "/";
   var dados = location.search.slice(1) || location.hash.slice(1);
+  // Link da LP do certificado traz "cnpj=" nos dados; o link antigo, do e-book, não traz e segue para a página inicial.
+  if (/\/l\//.test(location.pathname) && new URLSearchParams(dados).get("cnpj")) base += "certificado/";
   location.replace(base + (dados ? "#" + dados : ""));
 })();
 </script>

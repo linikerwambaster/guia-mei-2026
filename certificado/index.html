@@ -155,6 +155,13 @@
 </div>
 <div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong> da Empresarial Digital, CNPJ 65.243.789/0001-97. Sem vínculo com a Receita Federal, o Sebrae ou órgãos públicos.</div>
 <script>
+// Dados do link do e-mail: aceita "?nome=..." e "#nome=..." (o que vem depois do # não vai para servidor nenhum).
+function dadosDoLink(){
+  var q = new URLSearchParams(location.search);
+  new URLSearchParams(location.hash.slice(1)).forEach(function(v, k){ if (!q.get(k)) q.set(k, v); });
+  Array.from(q.keys()).forEach(function(k){ if (/^(undefined|null|undefined - undefined)?$/i.test((q.get(k) || '').trim())) q.delete(k); });
+  return q;
+}
 (function(){
   var wrapper = document.querySelector('.carousel-wrapper');
   var dots = document.querySelectorAll('.carousel-dot');
@@ -164,7 +171,7 @@
   timer = setInterval(function(){ ir(atual + 1); }, 4000);
 })();
 (function(){
-  var p = new URLSearchParams(window.location.search);
+  var p = dadosDoLink();
   var nome = p.get('nome') || ''; var cnpj = p.get('cnpj') || ''; var abertura = p.get('abertura') || '';
   function fmtCnpj(r){ var d = (r||'').replace(/\D/g,''); return d.length !== 14 ? (r||'') : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5'); }
   function fmtDate(r){ if(!r) return ''; if(/^\d{2}\/\d{2}\/\d{4}$/.test(r)) return r; var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(r); if(m) return m[3]+'/'+m[2]+'/'+m[1]; var d = new Date(r); return isNaN(d) ? r : d.toLocaleDateString('pt-BR'); }
@@ -177,15 +184,9 @@
   if(elNome && nome) elNome.textContent = nome.toUpperCase();
 })();
 function irCheckout(){
-  var p = new URLSearchParams(window.location.search);
-  var params = new URLSearchParams();
-  ['nome','cnpj','abertura','email','cidade','celular'].forEach(function(k){ var v = p.get(k); if(v) params.set(k, v); });
-  var params = new URLSearchParams();
-  ['nome','cnpj','abertura','email','cidade','celular'].forEach(function(k){
-    var v = p.get(k);
-    if(v) params.set(k, v);
-  });
-  window.location.href = 'checkout.html' + (params.toString() ? '?' + params.toString() : '');
+  var p = dadosDoLink(), vai = new URLSearchParams();
+  ['nome','cnpj','email','celular'].forEach(function(k){ if (p.get(k)) vai.set(k, p.get(k)); });
+  location.href = 'checkout.html' + (vai.toString() ? '#' + vai.toString() : '');
 }
 </script>
 

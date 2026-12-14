@@ -128,6 +128,12 @@
     .campo input { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 16px; color: #111827; background: #fff; }
     .campo small { display: block; font-size: 12px; color: #4b5563; margin-top: 4px; }
     .campo input:focus { outline: none; border-color: #1351B4; box-shadow: 0 0 0 3px rgba(19,81,180,.15); }
+    .resumo { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 10px; padding: 13px 15px; margin-bottom: 16px; }
+    .resumo-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #166534; }
+    .resumo-topo button { background: none; border: none; color: #1351B4; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 6px 0 6px 12px; }
+    .resumo-lista div { font-size: 14px; color: #111827; line-height: 1.6; word-break: break-word; }
+    .resumo-lista span { color: #4b5563; }
+    [hidden] { display: none !important; }
     .erro { display: none; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; color: #991b1b; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
   </style>
 </head>
@@ -153,11 +159,15 @@
     <div class="form-area">
       <div class="f-title">Confira seus dados</div>
       <div class="f-sub">É por este e-mail que a nossa equipe vai falar com você</div>
+      <div class="resumo" id="resumo" hidden>
+        <div class="resumo-topo"><span>&#10003; Seus dados já estão preenchidos</span><button type="button" onclick="corrigir()">Corrigir</button></div>
+        <div class="resumo-lista" id="resumo-lista"></div>
+      </div>
       <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" type="text" autocomplete="name" maxlength="100"></div>
       <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email" inputmode="email" maxlength="120"></div>
       <div class="campo"><label for="c-cnpj">CNPJ do MEI</label><input id="c-cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></div>
-      <div class="campo"><label for="c-cpf">CPF de quem vai pagar</label><input id="c-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small>Usado só para gerar o Pix.</small></div>
       <div class="campo"><label for="c-cel">Celular com DDD</label><input id="c-cel" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="16" placeholder="(00) 00000-0000"></div>
+      <div class="campo"><label for="c-cpf">CPF de quem vai pagar</label><input id="c-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><small>Usado só para gerar o Pix.</small></div>
       <div class="metodo">
         <div class="metodo-radio"></div>
         <div class="metodo-info"><h4>PIX</h4><p>Aprovação instantânea</p></div>
@@ -220,6 +230,13 @@ function fmtCnpj(r){
   var d = (r||'').replace(/\D/g,'').slice(0,14);
   return d.length !== 14 ? d : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 }
+// Dados do link do e-mail: aceita "?nome=..." e "#nome=..." (o que vem depois do # não vai para servidor nenhum).
+function dadosDoLink(){
+  var q = new URLSearchParams(location.search);
+  new URLSearchParams(location.hash.slice(1)).forEach(function(v, k){ if (!q.get(k)) q.set(k, v); });
+  Array.from(q.keys()).forEach(function(k){ if (/^(undefined|null|undefined - undefined)?$/i.test((q.get(k) || '').trim())) q.delete(k); });
+  return q;
+}
 function fmtCpf(r){
   var d = (r||'').replace(/\D/g,'').slice(0,11);
   return d.length !== 11 ? d : d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
@@ -234,15 +251,37 @@ function cpfOk(c){
   for (var n = 9; n < 11; n++) { for (var t = 0, k = 0; k < n; k++) t += +c[k] * (n + 1 - k); if (t * 10 % 11 % 10 !== +c[n]) return false; }
   return true;
 }
+function nomeLimpo(s){ // a Receita junta números ao nome do MEI ("12.345.678 MARIA SILVA"); aqui fica só o nome
+  return (s||'').replace(/[\d.\/-]+/g,' ').replace(/\s+/g,' ').trim().slice(0,100);
+}
+function emailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+var CAMPOS = [
+  ['c-nome', 'Nome', function(v){ return v.length > 1; }],
+  ['c-email', 'E-mail', emailOk],
+  ['c-cnpj', 'CNPJ', function(v){ return v.replace(/\D/g,'').length === 14; }],
+  ['c-cel', 'Celular', function(v){ return /^[1-9]\d{9,10}$/.test(soCel(v)); }]
+];
+function corrigir(){
+  el('resumo').hidden = true;
+  CAMPOS.forEach(function(c){ el(c[0]).parentNode.hidden = false; });
+}
 (function(){
-  var p = new URLSearchParams(location.search);
-  el('c-nome').value = (p.get('nome') || '').slice(0,100);
-  el('c-email').value = (p.get('email') || '').slice(0,120);
+  var p = dadosDoLink();
+  el('c-nome').value = nomeLimpo(p.get('nome'));
+  el('c-email').value = (p.get('email') || '').trim().slice(0,120);
   el('c-cnpj').value = fmtCnpj(p.get('cnpj'));
   el('c-cel').value = fmtCel(p.get('celular'));
   el('c-cpf').addEventListener('blur', function(){ this.value = fmtCpf(this.value); });
   el('c-cel').addEventListener('blur', function(){ this.value = fmtCel(this.value); });
   el('c-cnpj').addEventListener('blur', function(){ this.value = fmtCnpj(this.value); });
+  // O que veio certo no link vira resumo; só aparece campo para o que falta.
+  CAMPOS.forEach(function(c){
+    var v = el(c[0]).value.trim();
+    if (!c[2](v)) return;
+    var d = document.createElement('div'), r = document.createElement('span');
+    r.textContent = c[1] + ': '; d.appendChild(r); d.appendChild(document.createTextNode(v));
+    el('resumo-lista').appendChild(d); el('resumo').hidden = false; el(c[0]).parentNode.hidden = true;
+  });
 })();
 function erro(t){ var e = el('erro'); e.textContent = t || ''; e.style.display = t ? 'block' : 'none'; }
 function nomeRecebedor(code){ // campo 59 do Pix copia e cola = nome que aparece no banco
@@ -257,7 +296,7 @@ function nomeRecebedor(code){ // campo 59 do Pix copia e cola = nome que aparece
 async function gerarPix(){
   var nome = el('c-nome').value.trim(), email = el('c-email').value.trim(), cnpj = el('c-cnpj').value.replace(/\D/g,''), cpf = el('c-cpf').value.replace(/\D/g,''), cel = soCel(el('c-cel').value);
   if (nome.length < 2) { erro('Preencha o seu nome.'); el('c-nome').focus(); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { erro('Confira o e-mail: é por ele que a nossa equipe vai falar com você.'); el('c-email').focus(); return; }
+  if (!emailOk(email)) { erro('Confira o e-mail: é por ele que a nossa equipe vai falar com você.'); el('c-email').focus(); return; }
   if (cnpj.length !== 14) { erro('Confira o CNPJ do seu MEI: ele tem 14 números.'); el('c-cnpj').focus(); return; }
   if (!cpfOk(cpf)) { erro('Confira o CPF de quem vai pagar.'); el('c-cpf').focus(); return; }
   if (!/^[1-9]\d{9,10}$/.test(cel)) { erro('Confira o celular com DDD.'); el('c-cel').focus(); return; }
