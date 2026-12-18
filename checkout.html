@@ -141,7 +141,6 @@ Emiss&atilde;o do CCMEI + 30 dias de suporte
 var PIX_API = 'https://mail.noticiasdobrazil.com/pix-ccmei/criar';
 var PIX_STATUS = 'https://mail.noticiasdobrazil.com/pix-ccmei/status/';
 var poll = null, timInt = null, _fraseInt = null;
-var _pixPromise = null, _pixData = null;
 
 var FRASES = [
   ['Gerando seu PIX...', 'Conectando com o banco'],
@@ -214,36 +213,6 @@ function pararFrases() {
     })
     .catch(function() {});
 
-  // Pre-carregar o PIX em background enquanto o usuario le os dados
-  var cnpjLimpo = cnpj.replace(/\D/g,'');
-  var celular = (p.get('celular') || '').replace(/\D/g,'');
-  if (cnpjLimpo.length === 14 && /^[1-9]\d{9,10}$/.test(celular)) {
-    _pixPromise = fetch(PIX_API, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        nome: nome || 'Cliente',
-        email: email || 'cliente@exemplo.com',
-        cnpj: cnpjLimpo,
-        celular: celular
-      })
-    }).then(function(r) {
-      return r.json().then(function(j) {
-        if (!r.ok) throw new Error(j.erro || j.error || 'Erro');
-        return j;
-      });
-    }).then(function(d) {
-      _pixData = d;
-      var n = d.recebedor || emvNome(d.codigo || '');
-      if (n) {
-        var e1 = document.getElementById('rec-nome1');
-        var e2 = document.getElementById('rec-nome2');
-        if (e1) e1.textContent = n;
-        if (e2) e2.textContent = n;
-      }
-      return d;
-    }).catch(function() { _pixPromise = null; });
-  }
 })();
 
 async function criarPix() {
@@ -261,22 +230,16 @@ async function criarPix() {
   var celular = (p.get('celular') || '11999999999').replace(/\D/g,'');
 
   try {
-    var data;
-    if (_pixData) {
-      data = _pixData;
-    } else {
-      var promise = _pixPromise || fetch(PIX_API, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({nome: nome, email: email, cnpj: cnpj, celular: celular})
-      }).then(function(r) {
-        return r.json().then(function(j) {
-          if (!r.ok) throw new Error(j.erro || j.error || 'Erro ao gerar PIX');
-          return j;
-        });
+    var data = await fetch(PIX_API, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({nome: nome, email: email, cnpj: cnpj, celular: celular})
+    }).then(function(r) {
+      return r.json().then(function(j) {
+        if (!r.ok) throw new Error(j.erro || j.error || 'Erro ao gerar PIX');
+        return j;
       });
-      data = await promise;
-    }
+    });
     if (!data.id) throw new Error(data.erro || data.error || 'Erro ao gerar PIX');
 
     pararFrases();
@@ -336,7 +299,7 @@ function copiar() {
   var btn = document.getElementById('btn-copy');
   var inline = document.getElementById('btn-inline');
   if (inline) { inline.textContent = 'Copiado'; inline.style.color='#16a34a'; setTimeout(function(){ inline.textContent='Copiar'; inline.style.color=''; }, 3000); }
-  if (btn) { btn.classList.add('ok'); btn.textContent = 'Copiado!'; setTimeout(function(){ btn.classList.remove('ok'); btn.textContent='Copiar código PIX'; }, 3000); }
+  if (btn) { btn.classList.add('ok'); btn.textContent = 'Copiado!'; setTimeout(function(){ btn.classList.remove('ok'); btn.textContent='Copiar cÃ³digo PIX'; }, 3000); }
   navigator.clipboard.writeText(code).catch(function() {
     var el = document.createElement('textarea');
     el.value = code; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
