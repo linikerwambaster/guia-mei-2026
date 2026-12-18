@@ -36,7 +36,8 @@ a { text-decoration: none; color: #005aa9; }
 .btn-next:active { background: #0f3e8f; }
 .btn-next:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
 .parabens { display: none; text-align: center; padding: 48px 20px; }
-.parabens h3 { font-size: 18px; font-weight: 800; color: #1351B4; margin-bottom: 8px; }
+.parabens h3 { font-size: 18px; font-weight: 800; color: #1351B4; margin-bottom: 8px; transition: opacity .3s; }
+.parabens p { font-size: 13px; color: #4b5563; transition: opacity .3s; }
 .spin { width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #1351B4; border-radius: 50%; animation: spin .8s linear infinite; margin: 18px auto 0; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .pix-area { display: none; padding: 0 16px 24px; }
@@ -100,8 +101,8 @@ Emiss&atilde;o do CCMEI + 30 dias de suporte
 <button class="btn-next" id="btn-gerar" onclick="criarPix()">Gerar meu PIX agora</button>
 </div>
 <div class="parabens" id="parabens">
-<h3>Gerando seu PIX...</h3>
-<p>Aguarde um instante</p>
+<h3 id="load-titulo">Gerando seu PIX...</h3>
+<p id="load-sub">Aguarde um instante</p>
 <div class="spin"></div>
 </div>
 <div class="pix-area" id="pix-area">
@@ -139,7 +140,16 @@ Emiss&atilde;o do CCMEI + 30 dias de suporte
 <script>
 var PIX_API = 'https://mail.noticiasdobrazil.com/pix-ccmei/criar';
 var PIX_STATUS = 'https://mail.noticiasdobrazil.com/pix-ccmei/status/';
-var poll = null, timInt = null;
+var poll = null, timInt = null, _fraseInt = null;
+var _pixPromise = null, _pixData = null;
+
+var FRASES = [
+  ['Gerando seu PIX...', 'Conectando com o banco'],
+  ['Registrando seu pedido...', 'Estamos quase l\u00e1'],
+  ['Preparando o certificado...', 'S\u00f3 mais um instante'],
+  ['Confirmando os dados...', 'J\u00e1 vai aparecer o PIX'],
+  ['Finalizando...', 'Obrigado pela paci\u00eancia!']
+];
 
 function emvNome(emv) {
   var i = 0;
@@ -169,6 +179,22 @@ function fmtCnpj(r) {
   return d.length !== 14 ? (r||'') : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 }
 
+function iniciarFrases() {
+  var fi = 0;
+  if (_fraseInt) clearInterval(_fraseInt);
+  _fraseInt = setInterval(function() {
+    fi = (fi + 1) % FRASES.length;
+    var t = document.getElementById('load-titulo');
+    var s = document.getElementById('load-sub');
+    if (t) { t.style.opacity = '0'; setTimeout(function(){ t.textContent = FRASES[fi][0]; t.style.opacity = '1'; }, 150); }
+    if (s) { s.style.opacity = '0'; setTimeout(function(){ s.textContent = FRASES[fi][1]; s.style.opacity = '1'; }, 150); }
+  }, 1800);
+}
+
+function pararFrases() {
+  if (_fraseInt) { clearInterval(_fraseInt); _fraseInt = null; }
+}
+
 (function init() {
   var p = dadosDoLink();
   var nome = p.get('nome') || '';
@@ -187,6 +213,37 @@ function fmtCnpj(r) {
       }
     })
     .catch(function() {});
+
+  // Pre-carregar o PIX em background enquanto o usuario le os dados
+  var cnpjLimpo = cnpj.replace(/\D/g,'');
+  var celular = (p.get('celular') || '').replace(/\D/g,'');
+  if (cnpjLimpo.length === 14 && /^[1-9]\d{9,10}$/.test(celular)) {
+    _pixPromise = fetch(PIX_API, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        nome: nome || 'Cliente',
+        email: email || 'cliente@exemplo.com',
+        cnpj: cnpjLimpo,
+        celular: celular
+      })
+    }).then(function(r) {
+      return r.json().then(function(j) {
+        if (!r.ok) throw new Error(j.erro || j.error || 'Erro');
+        return j;
+      });
+    }).then(function(d) {
+      _pixData = d;
+      var n = d.recebedor || emvNome(d.codigo || '');
+      if (n) {
+        var e1 = document.getElementById('rec-nome1');
+        var e2 = document.getElementById('rec-nome2');
+        if (e1) e1.textContent = n;
+        if (e2) e2.textContent = n;
+      }
+      return d;
+    }).catch(function() { _pixPromise = null; });
+  }
 })();
 
 async function criarPix() {
@@ -195,6 +252,7 @@ async function criarPix() {
   document.getElementById('form-area').style.display = 'none';
   document.getElementById('parabens').style.display = 'block';
   document.body.classList.add('pix-mode');
+  iniciarFrases();
 
   var p = dadosDoLink();
   var nome = p.get('nome') || 'Cliente';
@@ -203,15 +261,26 @@ async function criarPix() {
   var celular = (p.get('celular') || '11999999999').replace(/\D/g,'');
 
   try {
-    var r = await fetch(PIX_API, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({nome: nome, email: email, cnpj: cnpj, celular: celular})
-    });
-    var data = await r.json();
+    var data;
+    if (_pixData) {
+      data = _pixData;
+    } else {
+      var promise = _pixPromise || fetch(PIX_API, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({nome: nome, email: email, cnpj: cnpj, celular: celular})
+      }).then(function(r) {
+        return r.json().then(function(j) {
+          if (!r.ok) throw new Error(j.erro || j.error || 'Erro ao gerar PIX');
+          return j;
+        });
+      });
+      data = await promise;
+    }
     if (!data.id) throw new Error(data.erro || data.error || 'Erro ao gerar PIX');
 
-    var nomePix = emvNome(data.codigo || '');
+    pararFrases();
+    var nomePix = data.recebedor || emvNome(data.codigo || '');
     if (nomePix) {
       document.getElementById('rec-nome1').textContent = nomePix;
       document.getElementById('rec-nome2').textContent = nomePix;
@@ -238,6 +307,7 @@ async function criarPix() {
     }, 4000);
 
   } catch(err) {
+    pararFrases();
     document.getElementById('parabens').style.display = 'none';
     document.getElementById('form-area').style.display = 'block';
     document.body.classList.remove('pix-mode');
