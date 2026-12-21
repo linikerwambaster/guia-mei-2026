@@ -37,7 +37,6 @@
     .panel { background: #fff; border: 1px solid #d4d4d4; border-radius: 2px; }
     .panel-header { padding: 9px 12px; border-bottom: 1px solid #e5e5e5; background: #f9fafb; font-size: 13px; font-weight: 600; color: #1f2933; word-break: break-word; }
     .panel-body { padding: 10px 12px 14px; font-size: 13px; }
-    .result-title { font-size: 13px; color: #374151; margin-bottom: 8px; }
     .result-card { border: 1px solid #d4d4d4; background: #fdfdfd; }
     .result-card-header { padding: 8px 10px; border-bottom: 1px solid #e5e5e5; font-size: 13px; font-weight: 600; color: #1f2933; word-break: break-word; }
     .field-row { display: flex; border-top: 1px solid #f1f1f1; }
@@ -45,8 +44,7 @@
     .field-value { width: 58%; padding: 7px 8px; font-size: 12px; color: #111827; word-break: break-word; }
     .cta-wrap { padding: 12px; }
     .cta-card { background: #fff; border: 1px solid #d4d4d4; border-top: 3px solid #005aa9; border-radius: 0 0 4px 4px; padding: 18px 16px 20px; text-align: center; }
-    .cta-title { font-size: 16px; font-weight: 700; color: #071D41; margin-bottom: 6px; }
-    .cta-sub { font-size: 13px; color: #374151; margin-bottom: 16px; line-height: 1.6; }
+    .cta-title { font-size: 16px; font-weight: 700; color: #071D41; margin-bottom: 16px; }
     .btn-blue { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 20px; border-radius: 999px; border: none; background: #005aa9; color: #fff; font-size: 15px; font-weight: 700; text-transform: uppercase; cursor: pointer; letter-spacing: .3px; -webkit-tap-highlight-color: transparent; }
     .btn-blue:active { background: #004a8f; }
     .cta-secure { margin-top: 10px; font-size: 11px; color: #6b7280; }
@@ -67,14 +65,13 @@
       .btn-blue { font-size: 16px; }
       .topo-header, .menu-bar, .breadcrumb { padding-left: 24px; padding-right: 24px; }
     }
-    .faixa-privada { background: #071D41; color: #fff; text-align: center; padding: 9px 14px; font-size: 13px; line-height: 1.5; }
-    .faixa-privada a, .faixa-privada a:visited { color: #fff; text-decoration: underline; font-weight: 700; }
   </style>
 </head>
 <body>
-<div class="faixa-privada">Empresa privada, sem vínculo com o governo.</div>
 <div class="topo-header">
-  <div class="topo-logo"><strong style="font-size:17px;color:#005aa9;">Parceiro do Microempreendedor</strong></div>
+  <div class="topo-logo">
+    <img src="https://zzpbhgpbzkwqljzrrhwh.supabase.co/storage/v1/object/public/CLASSIC/logo.webp" alt="CadastroMEI">
+  </div>
   <div class="topo-header-right">
     <span class="topo-icon" style="align-items:center;gap:4px;font-size:12px;color:#555;font-weight:600;">PT <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width:12px;height:12px;" fill="currentColor"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></svg></span>
     <span class="topo-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="color:#1351B4;width:16px;height:16px;" fill="currentColor"><path d="M448 256c0-106-86-192-192-192V448c106 0 192-86 192-192zM0 256a256 256 0 1 1 512 0A256 256 0 1 1 0 256z"/></svg></span>
@@ -118,7 +115,6 @@
   <section class="panel">
     <div class="panel-header">Dados do seu MEI – <span data-nome>EMPREENDEDOR</span></div>
     <div class="panel-body">
-      <div class="result-title">Encontramos o seu MEI nos dados públicos de CNPJ.</div>
       <div class="result-card">
         <div class="result-card-header"><span data-nome>EMPREENDEDOR</span></div>
         <div>
@@ -135,7 +131,6 @@
 <div class="cta-wrap" style="margin-top:12px;">
   <div class="cta-card">
     <div class="cta-title">Emissão do CCMEI + 30 dias de suporte</div>
-    <p class="cta-sub">Nossa equipe emite o seu <strong>Certificado de Condição de Microempreendedor Individual (CCMEI)</strong> e tira suas dúvidas por e-mail durante <strong>30 dias</strong>: nota fiscal, DAS e limite do MEI. + 2 bônus: <strong>Calendário do MEI</strong> e <strong>Planilha de Controle</strong>.</p>
     <button type="button" class="btn-blue" onclick="irCheckout()">
       <span>Emitir meu CCMEI</span> <span>&#8594;</span>
     </button>
@@ -150,7 +145,6 @@
 </div>
 <div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong> da Empresarial Digital, CNPJ 65.243.789/0001-97. Sem vínculo com a Receita Federal, o Sebrae ou órgãos públicos.</div>
 <script>
-// Dados do link do e-mail: aceita "?nome=..." e "#nome=..." (o que vem depois do # não vai para servidor nenhum).
 function dadosDoLink(){
   var q = new URLSearchParams(location.search);
   new URLSearchParams(location.hash.slice(1)).forEach(function(v, k){ if (!q.get(k)) q.set(k, v); });
