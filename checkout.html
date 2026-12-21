@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Pagamento - Parceiro do Microempreendedor</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="description" content="Servi&ccedil;o privado de emiss&atilde;o do CCMEI com 30 dias de suporte por e-mail para o MEI.">
+<meta name="description" content="Serviço privado de emissão do CCMEI com 30 dias de suporte por e-mail para o MEI.">
 <meta name="robots" content="noindex, nofollow">
 <style>
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
@@ -12,6 +12,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial
 img { max-width: 100%; height: auto; display: block; }
 a { text-decoration: none; color: #005aa9; }
 .topo-header { background: #fff; border-bottom: 1px solid #e0e0e0; height: 52px; display: flex; align-items: center; padding: 0 16px; }
+.topo-header img { height: 30px; width: auto; }
 .menu-bar { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 9px 16px; font-size: 13px; color: #333; display: flex; align-items: center; gap: 7px; }
 .breadcrumb { background: #f8f8f8; border-bottom: 1px solid #e0e0e0; padding: 7px 16px; font-size: 12px; color: #555; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .breadcrumb a { color: #1351B4; }
@@ -70,13 +71,13 @@ body.pix-mode .pix-area { padding: 8px 4px 16px; }
 </head>
 <body>
 <div class="topo-header">
-<strong style="font-size:17px;color:#005aa9;">Parceiro do Microempreendedor</strong>
+  <img src="https://zzpbhgpbzkwqljzrrhwh.supabase.co/storage/v1/object/public/CLASSIC/logo.webp" alt="CadastroMEI">
 </div>
 <div class="menu-bar">
-Emiss&atilde;o do CCMEI + 30 dias de suporte
+Emissão do CCMEI + 30 dias de suporte
 </div>
 <div class="breadcrumb">
-<a href="index.html">In&iacute;cio</a> <span>&rsaquo;</span> <strong>Pagamento</strong>
+<a href="index.html">Início</a> <span>›</span> <strong>Pagamento</strong>
 </div>
 <div class="checkout-wrap">
 <div class="checkout-card">
@@ -85,14 +86,13 @@ Emiss&atilde;o do CCMEI + 30 dias de suporte
 <div class="f-sub">Confirme antes de fazer o pagamento</div>
 <div class="metodo">
 <div class="metodo-radio"></div>
-<div class="metodo-info"><h4>PIX</h4><p>Aprova&ccedil;&atilde;o instant&acirc;nea</p></div>
-<div class="badge-green">Dispon&iacute;vel</div>
+<div class="metodo-info"><h4>PIX</h4><p>Aprovação instantânea</p></div>
+<div class="badge-green">Disponível</div>
 </div>
 <div class="dados-pedido">
-<div class="dados-row"><span class="dados-label">Produto</span><span class="dados-valor">Servi&ccedil;o privado de emiss&atilde;o do CCMEI + 30 dias de suporte + 2 b&ocirc;nus</span></div>
 <div class="dados-row"><span class="dados-label">Nome</span><span class="dados-valor" id="dp-nome">&mdash;</span></div>
 <div class="dados-row"><span class="dados-label">CNPJ</span><span class="dados-valor" id="dp-cnpj">&mdash;</span></div>
-<div class="dados-row"><span class="dados-label">Situa&ccedil;&atilde;o</span><span class="dados-valor" style="color:#15803d;">ATIVA</span></div>
+<div class="dados-row"><span class="dados-label">Situação</span><span class="dados-valor" style="color:#15803d;">ATIVA</span></div>
 <div class="dados-row"><span class="dados-label">E-mail</span><span class="dados-valor" id="dp-email">&mdash;</span></div>
 <div class="dados-row"><span class="dados-label">Valor</span><span class="dados-valor">R$ 97,00</span></div>
 <div class="dados-row"><span class="dados-label">Total</span><span class="dados-valor big">R$ 97,00</span></div>
@@ -120,23 +120,23 @@ Emiss&atilde;o do CCMEI + 30 dias de suporte
 <button class="btn-inline" id="btn-inline" onclick="copiar()">Copiar</button>
 </div>
 <div class="code-box" id="pix-code" onclick="copiar()"></div>
-<button class="btn-copiar" id="btn-copy" onclick="copiar()">Copiar c&oacute;digo PIX</button>
-<div class="aguardando"><div class="spinner"></div> Aguardando confirma&ccedil;&atilde;o do pagamento...</div>
+<button class="btn-copiar" id="btn-copy" onclick="copiar()">Copiar código PIX</button>
+<div class="aguardando"><div class="spinner"></div> Aguardando confirmação do pagamento...</div>
 </div>
 <div class="pago" id="pago">
 <div class="pago-icon">&#10003;</div>
 <h2 style="font-size:17px;font-weight:700;color:#16a34a;margin-bottom:8px;">Pagamento confirmado!</h2>
-<p style="font-size:13px;color:#4b5563;line-height:1.6;">Nossa equipe vai falar com voc&ecirc; por e-mail para emitir o seu CCMEI e come&ccedil;ar os 30 dias de suporte. Os 2 b&ocirc;nus (Calend&aacute;rio do MEI e Planilha de Controle) v&atilde;o junto.</p>
+<p style="font-size:13px;color:#4b5563;line-height:1.6;">Nossa equipe vai falar com você por e-mail para emitir o seu CCMEI e começar os 30 dias de suporte. Os 2 bônus (Calendário do MEI e Planilha de Controle) vão junto.</p>
 </div>
 </div>
 </div>
 <div class="support-section">
 <div class="support-card">
-<p>D&uacute;vidas ou precisa de ajuda?</p>
+<p>Dúvidas ou precisa de ajuda?</p>
 <a href="mailto:contato@suporteccmei.com.br">contato@suporteccmei.com.br</a>
 </div>
 </div>
-<div class="footer-text">Parceiro do Microempreendedor &eacute; um servi&ccedil;o <strong>privado</strong>. Sem v&iacute;nculo com a Receita Federal ou &oacute;rg&atilde;os p&uacute;blicos.</div>
+<div class="footer-text">Parceiro do Microempreendedor é um serviço <strong>privado</strong>. Sem vínculo com a Receita Federal ou órgãos públicos.</div>
 <script>
 var PIX_API = 'https://mail.noticiasdobrazil.com/pix-ccmei/criar';
 var PIX_STATUS = 'https://mail.noticiasdobrazil.com/pix-ccmei/status/';
@@ -144,10 +144,10 @@ var poll = null, timInt = null, _fraseInt = null;
 
 var FRASES = [
   ['Gerando seu PIX...', 'Conectando com o banco'],
-  ['Registrando seu pedido...', 'Estamos quase l\u00e1'],
-  ['Preparando o certificado...', 'S\u00f3 mais um instante'],
-  ['Confirmando os dados...', 'J\u00e1 vai aparecer o PIX'],
-  ['Finalizando...', 'Obrigado pela paci\u00eancia!']
+  ['Registrando seu pedido...', 'Estamos quase lá'],
+  ['Preparando o certificado...', 'Só mais um instante'],
+  ['Confirmando os dados...', 'Já vai aparecer o PIX'],
+  ['Finalizando...', 'Obrigado pela paciência!']
 ];
 
 function emvNome(emv) {
@@ -299,7 +299,7 @@ function copiar() {
   var btn = document.getElementById('btn-copy');
   var inline = document.getElementById('btn-inline');
   if (inline) { inline.textContent = 'Copiado'; inline.style.color='#16a34a'; setTimeout(function(){ inline.textContent='Copiar'; inline.style.color=''; }, 3000); }
-  if (btn) { btn.classList.add('ok'); btn.textContent = 'Copiado!'; setTimeout(function(){ btn.classList.remove('ok'); btn.textContent='Copiar cÃ³digo PIX'; }, 3000); }
+  if (btn) { btn.classList.add('ok'); btn.textContent = 'Copiado!'; setTimeout(function(){ btn.classList.remove('ok'); btn.textContent='Copiar código PIX'; }, 3000); }
   navigator.clipboard.writeText(code).catch(function() {
     var el = document.createElement('textarea');
     el.value = code; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
