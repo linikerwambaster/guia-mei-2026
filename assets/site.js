@@ -91,7 +91,7 @@
   }
 
   // ---------- medição da campanha (painel do n8n): só no domínio real, 1 visita por sessão
-  var mede = /(^|\.)noticiasdobrazil\.com$/.test(location.hostname);
+  var mede = /(^|\.)(noticiasdobrazil|cadastrodigitaimei)\.com$/.test(location.hostname);
   var TRACK = "https://webhook.linikerwambaster.com.br/webhook/mei-t";
   function h53(str) {
     var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
